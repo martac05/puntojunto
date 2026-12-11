@@ -102,7 +102,7 @@ async function gls() {
       }
       seen.set(s.id, {
         c: 'gls', id: s.id, kind: cat === 'Locker' ? 'locker' : cat === 'Agency' ? 'agency' : 'shop',
-        name: title(s.name.replace(/^(PS|PL|AG)\s+/i, '').replace(/^GLS\s+(Locker|Parcel\s*Locker)\s*/i, '').replace(/\s+PL:.*$/i, '')) || (cat === 'Locker' ? 'GLS Locker' : 'Punto GLS'),
+        name: title(s.name.replace(/^(PS|PL|AG)\s+/i, '').replace(/^GLS\s+DIS\s+/i, '').replace(/^GLS\s+(Locker|Parcel\s*Locker)\s*/i, '').replace(/\s+PL:.*$/i, '')) || (cat === 'Locker' ? 'GLS Locker' : 'Punto GLS'),
         street: title([a.street, a.houseNumber].filter(Boolean).join(', ')), cp: a.postalCode, city: title(a.city),
         lat: y, lon: x, send: svc.includes('sell'), collect: svc.includes('deliver'), print: null,
         hours: cat === 'Locker' && !(s.openingHours || []).length ? '24/7' : hours,
@@ -243,16 +243,38 @@ const dist = (a, b) => {
   const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad), y = (b.lat - a.lat) * rad;
   return Math.sqrt(x * x + y * y) * R;
 };
-const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ')
-  .split(' ').filter((w) => w.length > 2 && !['punto', 'pack', 'locker', 'tienda', 'shop', 'the', 'del', 'les', 'los', 'las', 'carrer', 'calle', 'avinguda'].includes(w));
-const num = (s) => (s || '').match(/\b\d{1,4}\b/)?.[0];
+const fold = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const STOP = new Set(['punto', 'pack', 'locker', 'lockers', 'tienda', 'shop', 'the', 'del', 'les', 'los', 'las', 'els', 'dels', 'de', 'la', 'el', 'y', 'i', 'and',
+  'gls', 'dis', 'seur', 'inpost', 'pki', 'ps', 'pl', 'vinted', 'parking', 'saba', 'bamsa', 'interparking', 'empark', 'indigo', 'sl', 'scp', 'sa', 'cb',
+  'carrer', 'calle', 'cl', 'avinguda', 'avenida', 'av', 'avda', 'plaza', 'placa', 'passeig', 'paseo', 'pg', 'ronda', 'rambla', 'cr', 'local', 'bajos', 'bj', 'baixos']);
+const GENERIC = new Set(['estanc', 'estanco', 'tabacs', 'tabacos', 'expendeduria', 'bazar', 'alimentacion', 'alimentacio', 'supermercat', 'supermercado', 'super', 'mobils', 'moviles', 'movil', 'mobil', 'phone', 'telefonia', 'papeleria', 'papereria', 'locutorio', 'drogueria', 'ferreteria', 'fruteria', 'kiosco', 'quiosc', 'llibreria', 'libreria', 'copisteria', 'reparacion', 'informatica', 'store', 'center', 'centre']);
+// Palabras del nombre que identifican al local: sin genéricas ni palabras de su propia calle o ciudad
+function nameKey(p) {
+  const place = new Set(fold(`${p.street} ${p.city}`).split(' '));
+  const all = fold(p.name).split(' ').filter((w) => w.length > 1 && !STOP.has(w) && !/^\d+$/.test(w));
+  const own = all.filter((w) => !place.has(w));
+  return { words: own.filter((w) => !GENERIC.has(w) && w.length > 2), compact: own.join('') };
+}
+const bigrams = (s) => { const b = new Map(); for (let i = 0; i < s.length - 1; i++) { const g = s.slice(i, i + 2); b.set(g, (b.get(g) || 0) + 1); } return b; };
+function dice(a, b) {
+  if (a.length < 4 || b.length < 4) return 0;
+  const A = bigrams(a), B = bigrams(b); let inter = 0;
+  for (const [g, n] of A) inter += Math.min(n, B.get(g) || 0);
+  return (2 * inter) / (a.length + b.length - 2);
+}
+function similarName(p, q, d) {
+  const a = p.key ||= nameKey(p), b = q.key ||= nameKey(q);
+  const lk = (x) => x.kind === 'locker' || /parking|24\/7|locker|citypaq|taquilla/i.test(x.name);
+  const strict = lk(p) !== lk(q); // taquilla frente a tienda: exige más parecido
+  const shared = a.words.filter((w) => b.words.includes(w));
+  if (!strict && (shared.some((w) => w.length >= 4) || shared.length >= 2)) return true;
+  if (!strict && a.compact.length >= 5 && b.compact.length >= 5 && (a.compact.includes(b.compact) || b.compact.includes(a.compact))) return true;
+  return dice(a.compact, b.compact) >= (strict ? 0.8 : d < 30 ? 0.6 : 0.75);
+}
 function sameSite(p, q) {
   const d = dist(p, q);
-  if (d < 12) return true;
-  if (d > 60) return false;
-  const a = new Set(norm(p.name)), shared = norm(q.name).some((w) => a.has(w));
-  const sameNum = num(p.street) && num(p.street) === num(q.street) && p.cp === q.cp;
-  return shared || (sameNum && d < 40);
+  if (d > 90) return false;
+  return similarName(p, q, d);
 }
 function merge(points) {
   const cell = (p) => `${Math.round(p.lat * 1500)}:${Math.round(p.lon * 1500)}`;

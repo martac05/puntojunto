@@ -257,6 +257,11 @@ function open(k, fly = true) {
         ${rows ? `<table class="hrs">${rows}</table>` : ''}${x.h?.partial ? '<p class="src" style="margin-top:6px">Vinted Go solo publica los próximos días.</p>' : ''}
       </div></article>`;
     }).join('')).join('')}
+    ${(() => {
+      const mine = new Set(pl.p.map((x) => x.c));
+      const nb = S.places.filter((q) => q !== pl && Math.abs(q.y - pl.y) < 0.001 && q.p.some((x) => !mine.has(x.c))).map((q) => ({ q, d: dist([pl.y, pl.x], [q.y, q.x]) })).filter((o) => o.d <= 60).sort((a, b) => a.d - b.d).slice(0, 4);
+      return nb.length ? `<div class="plan nb"><b>Justo al lado</b><ol>${nb.map(({ q, d }) => `<li data-k="${esc(q.k)}">${badges(q)} ${esc(q.n)} · a ${km(d)}</li>`).join('')}</ol></div>` : '';
+    })()}
     <p class="src">Fuente: directorio público de ${esc(names([...new Set(pl.p.map((x) => x.c))]).replace('Correos', 'Correos (OpenStreetMap)'))} · revisado el ${esc(fdate(S.meta?.updated))}.${issue ? ` <a href="${issue}" target="_blank" rel="noopener">Avisar de un error</a>` : ''}</p>`;
   d.scrollIntoView?.({ block: 'start' });
   $('#panel').scrollTop = 0;
@@ -295,6 +300,7 @@ $('#list').onclick = (e) => {
 };
 $('#detail').onclick = async (e) => {
   if (e.target.closest('#back')) back();
+  const nb = e.target.closest('.nb li[data-k]'); if (nb) { open(nb.dataset.k); return; }
   const f = e.target.closest('#fav');
   if (f) { const k = S.current; S.favs.has(k) ? S.favs.delete(k) : S.favs.add(k); store.set('pj-favs', [...S.favs]); favN(); open(k, false); }
   const s = e.target.closest('#share');
