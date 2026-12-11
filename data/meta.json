@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T16:17:43.333Z",
+ "updated": "2026-12-11T16:55:24.270Z",
  "region": "Cataluña",
  "sources": {
   "inpost": {
@@ -12,11 +12,14 @@
   },
   "gls": {
    "ok": true,
-   "count": 1852,
+   "count": 1848,
    "checked": "2026-12-11",
-   "added": 0,
-   "removed": 0,
-   "newIds": []
+   "added": 2,
+   "removed": 6,
+   "newIds": [
+    "f5c760e2-c43e-43ba-89f8-1446ea506d3e",
+    "08a1b23c-dc53-45fd-aadc-f06ba660e381"
+   ]
   },
   "vintedgo": {
    "ok": true,
@@ -33,8 +36,16 @@
    "added": 0,
    "removed": 0,
    "newIds": []
+  },
+  "seur": {
+   "ok": true,
+   "count": 1324,
+   "checked": "2026-12-11",
+   "added": 0,
+   "removed": 0,
+   "newIds": []
   }
  },
- "places": 3753,
- "shared": 657
+ "places": 4435,
+ "shared": 1062
 }
