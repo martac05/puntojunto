@@ -126,12 +126,12 @@ let ready = false;
 map.on('load', () => {
   const fonts = map.getStyle().layers.map((l) => l.layout?.['text-font']).filter((f) => Array.isArray(f) && typeof f[0] === 'string');
   const bold = fonts.find((f) => /bold|semibold/i.test(f[0])) || fonts[0] || ['Noto Sans Bold'];
-  map.addSource('pts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 42, clusterMaxZoom: 13 });
+  map.addSource('pts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 36, clusterMaxZoom: 13 });
   map.addSource('sel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'cl', type: 'circle', source: 'pts', filter: ['has', 'point_count'],
     paint: { 'circle-color': '#121212', 'circle-radius': ['step', ['get', 'point_count'], 17, 20, 21, 100, 26], 'circle-stroke-width': 3, 'circle-stroke-color': '#FF5B1F' } });
   map.addLayer({ id: 'cln', type: 'symbol', source: 'pts', filter: ['has', 'point_count'],
-    layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': bold, 'text-size': 13 }, paint: { 'text-color': '#fff' } });
+    layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': bold, 'text-size': 13, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#fff' } });
   map.addLayer({ id: 'pt', type: 'symbol', source: 'pts', filter: ['!', ['has', 'point_count']],
     layout: { 'icon-image': ['get', 'ic'], 'icon-allow-overlap': true } });
   map.addLayer({ id: 'selpt', type: 'symbol', source: 'sel', layout: { 'icon-image': ['get', 'ic'], 'icon-allow-overlap': true } });
