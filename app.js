@@ -87,8 +87,13 @@ const STYLES = {
 const map = new maplibregl.Map({
   container: 'map', style: STYLES[qs.get('mapa')] || STYLES.voyager,
   center: [START[1], START[0]], zoom: START[2], minZoom: 6, maxBounds: [[-1.5, 39.6], [4.9, 43.6]],
-  attributionControl: false,
+  attributionControl: false, fadeDuration: 0, renderWorldCopies: false, pixelRatio: Math.min(devicePixelRatio || 1, 2),
+  maxTileCacheSize: 400,
 });
+map.scrollZoom.setWheelZoomRate(1 / 180);
+map.scrollZoom.setZoomRate(1 / 40);
+map.touchZoomRotate.disableRotation();
+map.dragRotate.disable();
 map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left');
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
@@ -128,7 +133,7 @@ map.on('load', () => {
   map.addLayer({ id: 'cln', type: 'symbol', source: 'pts', filter: ['has', 'point_count'],
     layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': bold, 'text-size': 13 }, paint: { 'text-color': '#fff' } });
   map.addLayer({ id: 'pt', type: 'symbol', source: 'pts', filter: ['!', ['has', 'point_count']],
-    layout: { 'icon-image': ['get', 'ic'], 'icon-allow-overlap': true, 'symbol-sort-key': ['-', 0, ['get', 'n']] } });
+    layout: { 'icon-image': ['get', 'ic'], 'icon-allow-overlap': true } });
   map.addLayer({ id: 'selpt', type: 'symbol', source: 'sel', layout: { 'icon-image': ['get', 'ic'], 'icon-allow-overlap': true } });
   map.on('click', 'cl', async (e) => {
     const f = e.features[0];
@@ -144,7 +149,8 @@ map.on('load', () => {
   if (S.places.length) draw();
 });
 let mv;
-map.on('moveend', () => { clearTimeout(mv); mv = setTimeout(() => { if (!S.current) list(); saveUrl(); }, 120); });
+map.on('movestart', () => clearTimeout(mv));
+map.on('moveend', () => { clearTimeout(mv); mv = setTimeout(() => { if (map.isMoving()) return; if (!S.current) list(); saveUrl(); }, 250); });
 
 // ───────────── Pintar ─────────────
 function chips() {
