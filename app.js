@@ -1,6 +1,6 @@
 {
 // ───────────── Configuración ─────────────
-const REPO = ''; // usuario/repositorio de GitHub, para el botón «Avisar de un error»
+const REPO = 'martac05/puntojunto'; // usuario/repositorio de GitHub, para el botón «Avisar de un error»
 const CARRIERS = [
   { k: 'inpost', n: 'InPost', on: '#121212' },
   { k: 'gls', n: 'GLS' },

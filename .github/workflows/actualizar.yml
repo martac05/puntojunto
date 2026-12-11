@@ -24,16 +24,23 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 20
 
+      - name: ¿Hay que descargar puntos?
+        id: need
+        run: |
+          if [ "${{ github.event_name }}" != "push" ] || [ ! -f data/places.json ] || git log -1 --name-only | grep -q '^scripts/'; then echo "run=true" >> "$GITHUB_OUTPUT"; fi
+
       - name: Descargar puntos de los transportistas
-        if: github.event_name != 'push' || hashFiles('data/places.json') == ''
+        if: steps.need.outputs.run == 'true'
         run: node scripts/update.mjs
 
       - name: Guardar los datos nuevos
-        if: github.event_name != 'push' || hashFiles('data/places.json') == ''
+        if: steps.need.outputs.run == 'true'
         run: |
           git config user.name "PuntoJunto bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

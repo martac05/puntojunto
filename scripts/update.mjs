@@ -78,7 +78,8 @@ async function gls() {
       headers: { Origin: 'https://www.gls-spain.es', Referer: 'https://www.gls-spain.es/' },
     });
     calls++;
-    const shops = j.shops || [];
+    const shops = Array.isArray(j?.shops) ? j.shops : Array.isArray(j) ? j : null;
+    if (!shops) throw new Error(`respuesta inesperada: ${JSON.stringify(j).slice(0, 200)}`);
     const maxd = Math.max(0, ...shops.map((s) => s.distance || 0));
     const halfDiag = (st / 2) * 111000 * 0.9; // metros aprox.
     if (shops.length >= 100 && maxd < halfDiag && st > 0.004) {
@@ -94,9 +95,9 @@ async function gls() {
       const cat = s.category?.name || '';
       const hours = {};
       for (const d of DAYS) hours[d] = [];
-      for (const o of s.openingHours || []) {
+      for (const o of Array.isArray(s.openingHours) ? s.openingHours : []) {
         const d = o.weekday?.toLowerCase();
-        if (hours[d]) hours[d] = (o.hours || []).map((h) => [hm(h.openingTime), hm(h.closingTime)]);
+        if (hours[d] && Array.isArray(o.hours)) hours[d] = o.hours.map((h) => [hm(h.openingTime), hm(h.closingTime)]);
       }
       seen.set(s.id, {
         c: 'gls', id: s.id, kind: cat === 'Locker' ? 'locker' : cat === 'Agency' ? 'agency' : 'shop',
