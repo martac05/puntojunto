@@ -78,8 +78,14 @@ const km = (m) => (m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFi
 const names = (ks) => { const a = ks.map((k) => C[k].n); return a.length < 2 ? a[0] : `${a.slice(0, -1).join(', ')} y ${a.at(-1)}`; };
 
 // ───────────── Mapa ─────────────
+const STYLES = {
+  voyager: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
+  positron: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  bright: 'https://tiles.openfreemap.org/styles/bright',
+  liberty: 'https://tiles.openfreemap.org/styles/liberty',
+};
 const map = new maplibregl.Map({
-  container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty',
+  container: 'map', style: STYLES[qs.get('mapa')] || STYLES.voyager,
   center: [START[1], START[0]], zoom: START[2], minZoom: 6, maxBounds: [[-1.5, 39.6], [4.9, 43.6]],
   attributionControl: false,
 });
@@ -113,12 +119,14 @@ const featureKeys = (pl) => { const k = [...new Set(rel(pl).map((x) => x.c))]; r
 
 let ready = false;
 map.on('load', () => {
+  const fonts = map.getStyle().layers.map((l) => l.layout?.['text-font']).filter((f) => Array.isArray(f) && typeof f[0] === 'string');
+  const bold = fonts.find((f) => /bold|semibold/i.test(f[0])) || fonts[0] || ['Noto Sans Bold'];
   map.addSource('pts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 42, clusterMaxZoom: 13 });
   map.addSource('sel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'cl', type: 'circle', source: 'pts', filter: ['has', 'point_count'],
     paint: { 'circle-color': '#121212', 'circle-radius': ['step', ['get', 'point_count'], 17, 20, 21, 100, 26], 'circle-stroke-width': 3, 'circle-stroke-color': '#FF5B1F' } });
   map.addLayer({ id: 'cln', type: 'symbol', source: 'pts', filter: ['has', 'point_count'],
-    layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 13 }, paint: { 'text-color': '#fff' } });
+    layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': bold, 'text-size': 13 }, paint: { 'text-color': '#fff' } });
   map.addLayer({ id: 'pt', type: 'symbol', source: 'pts', filter: ['!', ['has', 'point_count']],
     layout: { 'icon-image': ['get', 'ic'], 'icon-allow-overlap': true, 'symbol-sort-key': ['-', 0, ['get', 'n']] } });
   map.addLayer({ id: 'selpt', type: 'symbol', source: 'sel', layout: { 'icon-image': ['get', 'ic'], 'icon-allow-overlap': true } });
