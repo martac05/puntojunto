@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PuntoJunto · Deja todos tus paquetes de Vinted en un solo sitio</title>
+<meta name="description" content="Mapa de Cataluña con los puntos de InPost, GLS, Vinted Go y Correos. Elige las empresas de tus etiquetas y encuentra un local que las acepte todas.">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121212'/%3E%3Crect x='6' y='9' width='14' height='14' rx='2' fill='%23FF5B1F'/%3E%3Crect x='12' y='9' width='14' height='14' rx='2' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app">
+  <aside id="panel" class="peek" aria-label="Resultados">
+    <button id="grip" aria-label="Ampliar o reducir la lista"><span></span></button>
+    <header id="top">
+      <a id="brand" href="./" aria-label="PuntoJunto, inicio">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="16" height="16" rx="2.5" fill="var(--tape)"/><rect x="11" y="8" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.8"/></svg>
+        <b>Punto<span>Junto</span></b>
+      </a>
+      <button class="icon" id="favBtn" aria-label="Guardados"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><i id="favN">0</i></button>
+      <button class="icon" id="infoBtn" aria-label="Fuentes y actualización"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+    </header>
+
+    <form id="search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="Calle, barrio o código postal" autocomplete="off" aria-label="Buscar dirección">
+      <button type="button" id="locate" aria-label="Usar mi ubicación"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg></button>
+      <ul id="sugg" hidden></ul>
+    </form>
+
+    <section id="pick">
+      <p class="lbl">¿Qué etiquetas tienes?</p>
+      <div id="chips" class="chips"></div>
+      <div class="row">
+        <div class="seg" id="op" role="radiogroup" aria-label="Qué vas a hacer">
+          <button role="radio" aria-checked="true" data-v="s">Enviar</button>
+          <button role="radio" aria-checked="false" data-v="r">Recoger</button>
+        </div>
+        <button class="tog" id="fOpen" aria-pressed="false">Abierto ahora</button>
+        <button class="tog" id="fSat" aria-pressed="false">Sábados</button>
+      </div>
+    </section>
+
+    <section id="answer" aria-live="polite"></section>
+    <ol id="list"></ol>
+    <section id="detail" hidden></section>
+
+    <footer id="foot"><span id="stamp">Cargando datos…</span></footer>
+  </aside>
+
+  <main id="map" aria-label="Mapa"></main>
+</div>
+
+<dialog id="info">
+  <form method="dialog"><button class="x" aria-label="Cerrar">×</button></form>
+  <h2>De dónde salen los puntos</h2>
+  <p>Cada noche un proceso automático descarga los directorios públicos de cada empresa, detecta altas y bajas y vuelve a publicar el mapa. Si una fuente falla, se mantienen sus últimos datos buenos.</p>
+  <div id="srcs"></div>
+  <p class="small">Los locales con varias empresas se detectan juntando puntos que están en la misma dirección. En Vinted, usa siempre la empresa que indica tu etiqueta. Si ves un error, avísanos desde la ficha del local.</p>
+</dialog>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

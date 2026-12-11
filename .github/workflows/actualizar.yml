@@ -1,0 +1,49 @@
+name: Actualizar puntos y publicar
+
+on:
+  schedule:
+    - cron: '23 4 * * *'   # cada día a las 05:23 (06:23 en verano), hora de Madrid
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Descargar puntos de los transportistas
+        if: github.event_name != 'push' || hashFiles('data/places.json') == ''
+        run: node scripts/update.mjs
+
+      - name: Guardar los datos nuevos
+        if: github.event_name != 'push' || hashFiles('data/places.json') == ''
+        run: |
+          git config user.name "PuntoJunto bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Datos actualizados $(date -u +%F)"
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
