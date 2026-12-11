@@ -198,6 +198,45 @@ async function correos() {
   }).filter((p) => p.lat);
 }
 
+// ---------- SEUR (Pickup, lockers y tiendas SEUR) ----------
+async function seur() {
+  const H = { 'Content-Type': 'application/json', Origin: 'https://www.seur.com', Referer: 'https://www.seur.com/miseur/buscador-tiendas' };
+  const post = (u, b) => get(`https://www.seur.com/miseur/backend/${u}`, { method: 'POST', headers: H, body: JSON.stringify(b) });
+  const DIA = { lunes: 'mon', martes: 'tue', miercoles: 'wed', jueves: 'thu', viernes: 'fri', sabado: 'sat', domingo: 'sun' };
+  const pairs = [];
+  for (const pre of CP) pairs.push(...((await post('consultaPoblaciones', { poblacion_cp: pre, cod_pais_iso: 'ES' })).poblaciones || []));
+  const covered = new Set(), seen = new Map();
+  let calls = 0;
+  for (const p of pairs) {
+    if (!inCat(p.codigo_postal) || covered.has(p.codigo_postal)) continue;
+    const j = await post('consultaPuntosVenta', { cod_pais: 'ES', codigo_postal: p.codigo_postal, nom_poblacion: p.nom_poblacion, tipo_tiendas: '', idioma: 'es', tipo_pickup: '' });
+    calls++;
+    const pts = Array.isArray(j?.puntos_venta) ? j.puntos_venta : [];
+    pts.forEach((x, i) => { if (i < 60 || pts.length < 100) covered.add(x.codigo_postal); });
+    covered.add(p.codigo_postal);
+    for (const x of pts) {
+      if (!inCat(x.codigo_postal) || seen.has(x.pudoid) || !x.latitud) continue;
+      const hours = Object.fromEntries(DAYS.map((d) => [d, []]));
+      for (const d of x.horario?.dia_semana || []) {
+        const k = DIA[(d.dia || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()];
+        if (k) hours[k] = (d.franja || '').split(',').map((r) => r.trim().split('-')).filter((r) => r.length === 2 && r[0]).map(([a, b]) => [hm(a), hm(b) || 1440]);
+      }
+      const locker = x.cod_tipo_centro === 'K';
+      const h247 = DAYS.every((d) => hours[d].length && hours[d][0][0] === 0 && hours[d].at(-1)[1] >= 1439);
+      seen.set(x.pudoid, {
+        c: 'seur', id: x.pudoid, kind: locker ? 'locker' : x.cod_tipo_centro === 'T' ? 'agency' : 'shop',
+        name: locker ? title(x.nom_centro_seur.replace(/^SEUR\s+LOCKER\s*/i, '')) || 'SEUR Locker' : title(x.nom_centro_seur) || 'Punto SEUR',
+        street: title(x.nom_corto), cp: x.codigo_postal, city: title(x.nom_poblacion),
+        lat: x.latitud, lon: x.longitud, send: true, collect: true, print: x.etiqueta === true ? true : null,
+        hours: h247 ? '24/7' : hours,
+      });
+    }
+    await sleep(150);
+  }
+  console.log(`  SEUR: ${calls} consultas`);
+  return [...seen.values()];
+}
+
 // ---------- Unir puntos del mismo local ----------
 const R = 6371000, rad = Math.PI / 180;
 const dist = (a, b) => {
@@ -247,7 +286,7 @@ function merge(points) {
 }
 
 // ---------- Programa principal ----------
-const sources = { inpost, gls, vintedgo, correos };
+const sources = { inpost, gls, vintedgo, correos, seur };
 await mkdir(SRC, { recursive: true });
 let prevMeta = {};
 try { prevMeta = JSON.parse(await readFile(new URL('meta.json', OUT))); } catch {}

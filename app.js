@@ -6,7 +6,7 @@ const CARRIERS = [
   { k: 'gls', n: 'GLS' },
   { k: 'vintedgo', n: 'Vinted Go' },
   { k: 'correos', n: 'Correos' },
-  { k: 'seur', n: 'SEUR', soon: true },
+  { k: 'seur', n: 'SEUR' },
 ];
 const C = Object.fromEntries(CARRIERS.map((c) => [c.k, c]));
 const KIND = { shop: 'Tienda', locker: 'Taquilla', agency: 'Agencia', office: 'Oficina' };
@@ -25,13 +25,12 @@ const store = {
 // ───────────── Estado ─────────────
 const qs = new URLSearchParams(location.search);
 const S = {
-  sel: new Set((qs.get('c') || store.get('pj-sel', ['inpost', 'gls']).join(',')).split(',').filter((k) => C[k] && !C[k].soon)),
+  sel: new Set((qs.get('c') || '').split(',').filter((k) => C[k] && !C[k].soon)),
   op: qs.get('op') === 'r' ? 'r' : 's',
   open: false, sat: false, mode: 'all', favMode: false,
   favs: new Set(store.get('pj-favs', [])),
   me: null, places: [], byKey: new Map(), meta: null, shown: 30, current: null,
 };
-if (!S.sel.size) S.sel.add('inpost');
 
 // ───────────── Horarios (hora de Madrid) ─────────────
 const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -59,12 +58,13 @@ function status(h) {
 const opensSat = (h) => h === '24/7' || !!h?.sat?.length;
 
 // ───────────── Filtros ─────────────
-const rel = (pl) => pl.p.filter((x) => S.sel.has(x.c) && (S.op === 's' ? x.s : x.r));
+const on = (k) => !S.sel.size || S.sel.has(k);
+const rel = (pl) => pl.p.filter((x) => on(x.c) && (S.op === 's' ? x.s : x.r));
 function hoursOf(pl) { const r = rel(pl); return (r.find((x) => x.t !== 'locker' && x.h) || r.find((x) => x.h) || r[0] || pl.p[0]).h; }
 function matches(pl) {
   const r = rel(pl);
   const have = new Set(r.map((x) => x.c));
-  if (S.mode === 'all' ? [...S.sel].some((k) => !have.has(k)) : !have.size) return false;
+  if (S.mode === 'all' && S.sel.size ? [...S.sel].some((k) => !have.has(k)) : !have.size) return false;
   if (S.open && status(hoursOf(pl)).s !== 'o') return false;
   if (S.sat && !r.some((x) => opensSat(x.h))) return false;
   return true;
@@ -154,7 +154,7 @@ map.on('moveend', () => { clearTimeout(mv); mv = setTimeout(() => { if (map.isMo
 
 // ───────────── Pintar ─────────────
 function chips() {
-  $('#chips').innerHTML = CARRIERS.map((c) => `<button class="chip" style="${cssC(c.k)}" data-k="${c.k}" aria-pressed="${S.sel.has(c.k)}" ${c.soon ? 'disabled title="Aún no publica un directorio que podamos leer"' : ''}><span class="dot"></span>${esc(c.n)}${c.soon ? ' <small>pronto</small>' : ''}</button>`).join('');
+  $('#chips').innerHTML = `<button class="chip all" style="--c:var(--ink);--on:var(--bg)" data-k="" aria-pressed="${!S.sel.size}">Todas</button>` + CARRIERS.map((c) => `<button class="chip" style="${cssC(c.k)}" data-k="${c.k}" aria-pressed="${S.sel.has(c.k)}" ${c.soon ? 'disabled title="Aún no publica un directorio que podamos leer"' : ''}><span class="dot"></span>${esc(c.n)}${c.soon ? ' <small>pronto</small>' : ''}</button>`).join('');
 }
 function draw() {
   if (!ready) return;
@@ -176,7 +176,7 @@ function mark() {
 }
 const ref = () => { const c = map.getCenter(); return S.me && dist(S.me, [c.lat, c.lng]) < 3000 ? S.me : [c.lat, c.lng]; };
 function badges(pl, only) {
-  const ks = [...new Set(pl.p.map((x) => x.c))].filter((k) => !only || S.sel.has(k));
+  const ks = CARRIERS.map((c) => c.k).filter((k) => pl.p.some((x) => x.c === k) && (!only || on(k)));
   return ks.map((k) => `<span class="badge" style="${cssC(k)}">${esc(C[k]?.n || k)}</span>`).join('');
 }
 const isNew = (pl) => pl.p.some((x) => S.meta?.sources?.[x.c]?.newIds?.includes(x.id));
@@ -194,7 +194,9 @@ function list() {
   } else {
     const near = items[0];
     const verb = S.op === 's' ? 'para enviar' : 'para recoger';
-    if (sel.length > 1 && S.mode === 'all') {
+    if (!sel.length) {
+      h = `<h1><em>${inView.toLocaleString('es')}</em> ${inView === 1 ? 'punto' : 'puntos'} de paquetería en esta zona</h1><p>${near ? `El más cercano está a ${km(near.d)}. ` : ''}Toca las empresas de tus etiquetas para ver dónde dejarlas juntas.</p>`;
+    } else if (sel.length > 1 && S.mode === 'all') {
       h = near && near.d < 8000
         ? `<h1>${inView ? `<em>${inView.toLocaleString('es')}</em> ${inView > 1 ? 'locales aceptan' : 'local acepta'}` : 'Hay locales que aceptan'} ${esc(combo)}</h1><p>${inView ? 'En esta zona del mapa' : 'Fuera de esta zona'} · el más cercano a ${km(near.d)} ${verb}.</p>`
         : `<h1>No hay ningún local con ${esc(combo)} cerca</h1><p>Te proponemos la ruta con menos paradas.</p>`;
@@ -275,9 +277,9 @@ $('#grip').addEventListener('touchend', (e) => { if (ty == null) return; const d
 $('#chips').onclick = (e) => {
   const b = e.target.closest('.chip'); if (!b || b.disabled) return;
   const k = b.dataset.k;
-  if (S.sel.has(k) && S.sel.size > 1) S.sel.delete(k); else S.sel.add(k);
+  if (!k) S.sel.clear(); else if (S.sel.has(k)) S.sel.delete(k); else S.sel.add(k);
   if (S.sel.size < 2) S.mode = 'all';
-  store.set('pj-sel', [...S.sel]); S.shown = 30; S.favMode = false;
+  S.shown = 30; S.favMode = false;
   chips(); S.current ? back() : null; draw(); saveUrl();
 };
 $('#op').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.op = b.dataset.v; [...$('#op').children].forEach((x) => x.setAttribute('aria-checked', x === b)); draw(); saveUrl(); };
@@ -342,7 +344,7 @@ $('#locate').onclick = () => {
 // ───────────── URL compartible ─────────────
 function saveUrl() {
   const c = map.getCenter();
-  const p = new URLSearchParams({ c: [...S.sel].join(','), op: S.op, z: `${c.lat.toFixed(5)},${c.lng.toFixed(5)},${map.getZoom().toFixed(1)}` });
+  const p = new URLSearchParams({ ...(S.sel.size ? { c: [...S.sel].join(',') } : {}), op: S.op, z: `${c.lat.toFixed(5)},${c.lng.toFixed(5)},${map.getZoom().toFixed(1)}` });
   if (S.current) p.set('l', S.current);
   history.replaceState(null, '', `?${p}`);
 }

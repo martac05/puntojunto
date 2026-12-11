@@ -1,6 +1,6 @@
 # PuntoJunto
 
-Mapa de Cataluña para encontrar **un mismo local donde dejar paquetes de Vinted de varias empresas** (InPost, GLS, Vinted Go y Correos).
+Mapa de Cataluña para encontrar **un mismo local donde dejar paquetes de Vinted de varias empresas** (InPost, SEUR, GLS, Vinted Go y Correos).
 
 - Web: se publica con GitHub Pages.
 - Datos: `data/places.json` (locales ya unidos) y `data/meta.json` (fecha y estado de cada fuente).
@@ -13,7 +13,7 @@ Mapa de Cataluña para encontrar **un mismo local donde dejar paquetes de Vinted
 | GLS | Buscador público de GLS Spain (`api.shop.gls-spain.es`) |
 | Vinted Go | Mapa público de vintedgo.com |
 | Correos | OpenStreetMap (Overpass), oficinas y Citypaq |
-| SEUR | Pendiente: su buscador no ofrece datos legibles |
+| SEUR | Buscador público de puntos Pickup (`seur.com/miseur`) |
 
 ## Ejecutar a mano
 ```
