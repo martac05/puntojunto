@@ -347,7 +347,7 @@ function stamp() {
   }).join('') + `<p class="small" style="margin-top:12px">${(m?.shared || 0).toLocaleString('es')} locales aceptan más de una empresa.</p>`;
 }
 chips(); favN();
-Promise.all([fetch('data/places.json').then((r) => r.json()), fetch('data/meta.json').then((r) => r.json()).catch(() => null)])
+Promise.all([fetch('data/places.json', { cache: 'no-cache' }).then((r) => r.json()), fetch('data/meta.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => null)])
   .then(([places, meta]) => {
     S.places = places; S.meta = meta; S.byKey = new Map(places.map((p) => [p.k, p]));
     stamp(); draw();
