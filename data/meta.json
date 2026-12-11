@@ -1,0 +1,40 @@
+{
+ "updated": "2026-12-11T16:09:52.427Z",
+ "region": "Cataluña",
+ "sources": {
+  "inpost": {
+   "ok": true,
+   "count": 1810,
+   "checked": "2026-12-11",
+   "added": 0,
+   "removed": 0,
+   "newIds": []
+  },
+  "gls": {
+   "ok": true,
+   "count": 1852,
+   "checked": "2026-12-11",
+   "added": 0,
+   "removed": 0,
+   "newIds": []
+  },
+  "vintedgo": {
+   "ok": true,
+   "count": 601,
+   "checked": "2026-12-11",
+   "added": 0,
+   "removed": 0,
+   "newIds": []
+  },
+  "correos": {
+   "ok": true,
+   "count": 270,
+   "checked": "2026-12-11",
+   "added": 0,
+   "removed": 0,
+   "newIds": []
+  }
+ },
+ "places": 3753,
+ "shared": 657
+}
