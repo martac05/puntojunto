@@ -81,9 +81,10 @@ const names = (ks) => { const a = ks.map((k) => C[k].n); return a.length < 2 ? a
 const map = new maplibregl.Map({
   container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty',
   center: [START[1], START[0]], zoom: START[2], minZoom: 6, maxBounds: [[-1.5, 39.6], [4.9, 43.6]],
-  attributionControl: { compact: true },
+  attributionControl: false,
 });
-map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left');
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
 function pin(keys, big) {
   const s = big ? 46 : 34, r = s / 2 - 3, cv = document.createElement('canvas'), dpr = 2;
@@ -167,7 +168,7 @@ function badges(pl, only) {
 const isNew = (pl) => pl.p.some((x) => S.meta?.sources?.[x.c]?.newIds?.includes(x.id));
 
 function list() {
-  $('#detail').hidden = true; $('#answer').hidden = false; $('#list').hidden = false;
+  $('#detail').hidden = true; $('#answer').hidden = false; $('#list').hidden = false; $('#panel').classList.remove('det');
   const r = ref(), b = map.getBounds();
   let items = S.favMode ? S.places.filter((p) => S.favs.has(p.k)) : S.places.filter(matches);
   items = items.map((p) => ({ p, d: dist(r, [p.y, p.x]) })).sort((a, b) => a.d - b.d);
@@ -219,7 +220,7 @@ function open(k, fly = true) {
   const pl = S.byKey.get(k);
   if (!pl) return;
   S.current = k; mark(); saveUrl();
-  $('#answer').hidden = true; $('#list').hidden = true;
+  $('#answer').hidden = true; $('#list').hidden = true; $('#panel').classList.add('det');
   const d = $('#detail'); d.hidden = false;
   const fav = S.favs.has(k);
   const { d: today } = now();

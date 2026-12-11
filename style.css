@@ -147,5 +147,7 @@ dialog .x:hover{background:var(--soft)}
   .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:0 20px 2px;scrollbar-width:none}
   .chip{flex:none}
   #answer h1{font-size:26px}
+  #panel.det #search,#panel.det #pick{display:none}
+  #panel.peek.det{transform:translateY(calc(100% - 300px))}
   #here{left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top))}
 }

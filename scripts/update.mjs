@@ -28,7 +28,8 @@ async function get(url, opts = {}, tries = 3) {
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const hm = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + (m || 0); };
 const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
-const title = (s) => clean(s).toLowerCase().replace(/(^|[\s\-'(/·.])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const SMALL = new Set(['de', 'del', 'la', 'las', 'les', 'el', 'els', 'los', 'i', 'y', 'en', 'al', 'dels']);
+const title = (s) => clean(s).toLowerCase().replace(/(^|[\s\-'(/·.])(\p{L}[\p{L}]*)/gu, (m, a, w) => (a && SMALL.has(w) ? a + w : a + w[0].toUpperCase() + w.slice(1))).replace(/\b(D|L)'(\p{L})/gu, (m, x, y) => x.toLowerCase() + "'" + y.toUpperCase());
 
 // ---------- InPost (Punto Pack y Lockers; antes Mondial Relay) ----------
 async function inpost() {
