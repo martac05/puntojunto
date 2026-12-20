@@ -1,107 +1,79 @@
 {
- "updated": "2026-12-19T10:10:53.280Z",
+ "updated": "2026-12-20T10:15:12.810Z",
  "region": "Cataluña",
  "sources": {
   "inpost": {
    "ok": true,
-   "count": 1840,
-   "checked": "2026-12-19",
-   "added": 26,
-   "removed": 41,
+   "count": 1746,
+   "checked": "2026-12-20",
+   "added": 14,
+   "removed": 108,
    "newIds": [
-    "ES007217",
-    "ES007356",
-    "ES012823",
-    "ES014013",
-    "ES016431",
-    "ES023010",
-    "ES024805",
-    "ES029137",
-    "ES030618",
-    "ES035134",
-    "ES053133",
-    "ES060725",
-    "ES064586",
-    "ES064614",
-    "ES066413",
-    "ES073979",
-    "ES080516",
-    "ES082194",
-    "ES087668",
-    "ES088565",
-    "ES090712",
-    "ES096042",
-    "ES096189",
-    "ES097174",
-    "ES098148",
-    "ES099880"
+    "ES006987",
+    "ES017246",
+    "ES025020",
+    "ES027664",
+    "ES053708",
+    "ES066066",
+    "ES070547",
+    "ES073493",
+    "ES077726",
+    "ES086019",
+    "ES088254",
+    "ES090547",
+    "ES093134",
+    "ES094267"
    ]
   },
   "gls": {
    "ok": true,
-   "count": 1801,
-   "checked": "2026-12-19",
-   "added": 27,
+   "count": 1792,
+   "checked": "2026-12-20",
+   "added": 10,
    "removed": 19,
    "newIds": [
-    "6b78b69e-897d-424f-9b31-8983e4df86d8",
-    "220cd7ff-4ca2-4ae5-95f3-ccb27331f9ea",
-    "084ba36a-9676-44d4-8e5c-9987fbb2ca71",
-    "c53a18d0-e3a4-42da-be4f-654cdbb198ee",
-    "7579469e-2471-4822-89cd-e3d2e7d66c21",
-    "1335c0da-5e18-4a94-9d69-198a3ce8f3f2",
-    "acd9e6cc-f030-4e2b-98ab-73b82b745c7b",
-    "1ff51451-dda3-4600-b071-511cd7cf405d",
-    "e606824d-16b4-42ca-bccc-234204a61a0b",
-    "1f6d619e-9cdb-491c-8fbd-031eee41ad58",
-    "0f83ffbb-981a-43ba-8637-3e9bff33bd27",
-    "86d68bba-52f9-48fa-9ee8-35fc252a3c44",
-    "6ea46719-c3cf-45df-8a1c-142b21a3d58f",
-    "5142fc22-d0d4-40eb-a413-cde8707c502e",
-    "fbd878af-24a5-43e1-842e-e094b6882b47",
-    "b330ecfc-14f9-40e6-8f9f-0e8995842291",
-    "cdafa9c6-56c2-4ea0-b928-9ba8d63f75d2",
-    "a677e7a7-9cfe-4491-acad-bf4cf16ef894",
-    "e0fa6fff-f327-4d98-9c1a-1c5fc28bf5a4",
-    "5aa8a32a-9315-44a2-afd9-47b8999badca",
-    "ed300af7-a848-45bd-855e-7d7140a859e0",
-    "70a48aa5-3b8b-4f23-8736-1cc5fb92be34",
-    "1cf5dfb9-1bb5-43ca-b97c-7728ac0be6e9",
-    "8df5618b-a979-4a12-932a-61b2f71624f2",
-    "acda3633-1db8-495f-98fb-1371b003e24a",
-    "52527b66-c665-4119-abb1-086354bf3dc2",
-    "600da7a0-ba67-4f83-8a29-b0dd6b23fb2a"
+    "a1cfc779-c81f-4a44-b6ff-e4656251287c",
+    "549a462b-794a-4f24-802a-467179bd6536",
+    "c38d7e93-00fb-4077-808f-f6993cf0b7e5",
+    "2ed84700-fb8b-4cd1-b8f3-32d7197056c3",
+    "3ad970a0-6822-412b-a6f0-f78c480a6aab",
+    "6ba70c4a-7676-47cc-ae22-79ddb037c7ae",
+    "77d6de4a-642e-4e4a-80c4-458a33d763ed",
+    "b4c8de98-4aee-4759-8b2e-ce520c450fbe",
+    "0bae57d5-e075-4739-9da7-04e5350f89eb",
+    "bbbfdf34-61bc-41fa-9592-ebcb4516b4af"
    ]
   },
   "vintedgo": {
    "ok": true,
-   "count": 609,
-   "checked": "2026-12-19",
+   "count": 610,
+   "checked": "2026-12-20",
    "added": 1,
    "removed": 0,
    "newIds": [
-    "168350"
+    "130205"
    ]
   },
   "correos": {
-   "ok": true,
+   "ok": false,
    "count": 270,
    "checked": "2026-12-19",
    "added": 0,
    "removed": 0,
-   "newIds": []
+   "newIds": [],
+   "error": "https://maps.mail.ru/osm/tools/overpass/api/interpreter → HTTP 504"
   },
   "seur": {
    "ok": true,
-   "count": 1258,
-   "checked": "2026-12-19",
+   "count": 1081,
+   "checked": "2026-12-20",
    "added": 1,
-   "removed": 11,
+   "removed": 178,
    "newIds": [
-    "ES22828"
+    "ES27115"
    ]
   }
  },
- "places": 4568,
- "shared": 931
+ "places": 4439,
+ "shared": 826
 }
